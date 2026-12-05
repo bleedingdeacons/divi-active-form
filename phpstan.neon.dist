@@ -13,11 +13,12 @@ parameters:
     # requests), so PHPDoc informs types but does not prove conditions dead.
     # Native types are still checked normally.
     treatPhpDocTypesAsCertain: false
-    # Analyse across the range CI runs (8.4 floor, 8.5 ceiling), so a
-    # developer's PHP and CI's agree.
+    # Analyse as PHP 8.6, the declared floor and the one PHP CI runs. Without
+    # a pin PHPStan analyses using whatever PHP runs it, so a developer and
+    # CI disagree.
     phpVersion:
-        min: 80400
-        max: 80500
+        min: 80600
+        max: 80600
     reportUnmatchedIgnoredErrors: false
     paths:
         - src

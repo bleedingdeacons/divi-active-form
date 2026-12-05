@@ -46,13 +46,13 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
-    # 8.4 is the suite's floor; 8.5 and 8.6 are gated alongside it.
+    # 8.6 is the suite's floor and, for now, its only leg.
     # Steps that write something shared (the build archive) are pinned to the
     # floor leg, or the legs race each other over the same files.
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5', '8.6']
+        php: ['8.6']
 
     steps:
       - name: Checkout code
@@ -110,7 +110,7 @@ jobs:
         # in semgrep.yml.
         # Skips outright without SEMGREP_APP_TOKEN rather than scanning with a
         # quietly smaller ruleset and reporting green.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         env:
           SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
         run: |
@@ -185,21 +185,21 @@ jobs:
 
       - name: Vitest
         # The form behaviour and the builder's attribute parsing.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         run: npm test
 
       - name: Build production archive
         # Once only: the result is identical on both legs. The release job
         # ships this exact command's output, so a broken build must fail before
         # it gets there.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         run: composer build:production
 
       - name: Committed assets match their source
         # assets/build is committed so a git checkout runs without a build.
         # The build above has just recompiled it, so any difference means the
         # committed bundles are stale.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         run: |
           if ! git diff --quiet -- assets/build; then
             echo 'assets/build is out of date with assets/src. Run `npm run build` and commit the result.'
@@ -219,7 +219,7 @@ jobs:
 
       - name: PHPCS badge is resolvable
         # Once only: the result is identical on both legs.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         # The README badge reads the first top-level <rule ref> straight out of
         # .phpcs.xml.dist via /ruleset/rule[1]/@ref. Reorder the ruleset and the
         # badge silently advertises a different rule, so assert it here.
@@ -244,7 +244,7 @@ jobs:
 
       - name: PHPStan badge is resolvable
         # Once only: the result is identical on both legs.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         # The README badge reads parameters.level out of phpstan.neon.dist,
         # parsed as YAML. A NEON-only construct would quietly break it.
         run: |
@@ -264,7 +264,7 @@ jobs:
 
       - name: Upload coverage to Coveralls (advisory)
         # Once only: the result is identical on both legs.
-        if: matrix.php == '8.4'
+        if: matrix.php == '8.6'
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         continue-on-error: true
         with:
