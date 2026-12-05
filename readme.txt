@@ -2,8 +2,8 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.4
-Stable tag: 1.6.3
-Build date: 2026/11/19 23:49:08
+Stable tag: 1.6.4
+Build date: 2026/12/05 22:00:40
 License: GPLv2 or later
 
 Divi 5 form builder: submissions create posts, with dropdowns filled from JSON.
