@@ -21,6 +21,8 @@ const markup = `
 
 const respond = ( status, body ) => vi.fn().mockResolvedValue( { status, ok: status < 400, json: () => Promise.resolve( body ) } );
 
+const respondWithHtml = ( status ) => vi.fn().mockResolvedValue( { status, ok: status < 400, json: () => Promise.reject( new SyntaxError( 'Unexpected token <' ) ) } );
+
 const submit = async ( form ) => {
 	form.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
 	// Let the fetch and json() promises settle.
@@ -94,9 +96,29 @@ describe( 'ActiveForm', () => {
 		expect( wrap.querySelector( '.daf-field__error' ).hidden ).toBe( true );
 	} );
 
-	it( 'falls back to a normal post when the endpoint cannot be reached', async () => {
+	it.each( [
+		[ 'the connection fails', vi.fn().mockRejectedValue( new TypeError( 'Failed to fetch' ) ) ],
+		[ 'the server crashes', respondWithHtml( 500 ) ],
+		[ 'a success is not JSON', respondWithHtml( 200 ) ],
+	] )( 'does not send the form again when %s, as it may have been saved', async ( _, fetch ) => {
 		const nativeSubmit = vi.spyOn( form, 'submit' ).mockImplementation( () => {} );
-		new ActiveForm( form, { fetch: vi.fn().mockRejectedValue( new TypeError( 'Failed to fetch' ) ) } );
+		new ActiveForm( form, { fetch } );
+		form.querySelector( '#e' ).value = 'a@b.co';
+
+		await submit( form );
+
+		expect( nativeSubmit ).not.toHaveBeenCalled();
+		const message = form.querySelector( '.daf-form__message' );
+		expect( message.hidden ).toBe( false );
+		expect( message.textContent ).toContain( 'could not confirm your submission' );
+		expect( message.classList.contains( 'daf-form__message--error' ) ).toBe( true );
+		expect( form.querySelector( '#e' ).value ).toBe( 'a@b.co' );
+		expect( form.querySelector( '.daf-form__submit' ).disabled ).toBe( false );
+	} );
+
+	it.each( [ 401, 403, 404, 405 ] )( 'falls back to a normal post when the endpoint is blocked with a %i', async ( status ) => {
+		const nativeSubmit = vi.spyOn( form, 'submit' ).mockImplementation( () => {} );
+		new ActiveForm( form, { fetch: respondWithHtml( status ) } );
 
 		await submit( form );
 

@@ -193,10 +193,17 @@ export class ActiveForm {
 			} );
 			body = await response.json();
 		} catch ( error ) {
-			// The endpoint is unreachable or did not answer in JSON: fall back to a
-			// normal post, which reports the outcome on the page it returns to.
 			this.setBusy( false );
-			this.form.submit();
+
+			// Turned away before reaching the form, so nothing was saved: a normal post is
+			// safe, and reports the outcome on the page it returns to.
+			if ( response && [ 401, 403, 404, 405 ].includes( response.status ) ) {
+				this.form.submit();
+				return;
+			}
+
+			// Anything else may have been saved already, so sending it again could save it twice.
+			this.showMessage( 'We could not confirm your submission. It may have been received, so please check your email before trying again.', true );
 			return;
 		}
 
