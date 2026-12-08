@@ -206,6 +206,11 @@ With JavaScript, `assets/build/form.js` posts to `POST /wp-json/divi-active-form
 and shows errors beside each field. Without it, the form posts to `admin-post.php` and
 returns to the page with the outcome.
 
+If the endpoint is blocked (a 401, 403, 404 or 405 that is not JSON), the script posts to
+`admin-post.php` instead. After any other unreadable reply, such as a server crash or a
+lost connection, the submission may already be saved, so the script does not send it
+again. It asks the visitor to check their email before trying again.
+
 There is no nonce, deliberately: visitors are not signed in and the page may be cached.
 The signed schema, the honeypot and the rate limit take its place.
 
