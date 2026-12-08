@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Divi Active Form
  * Description:       Divi 5 form builder: a Form module whose Form Field children include dropdowns filled from a JSON source. Each submission creates a post and fires an after-insert hook.
- * Version:           1.7.0
+ * Version:           1.7.1
  * Requires at least: 6.5
  * Requires PHP:      8.6
  * GitHub Plugin URI: https://github.com/bleedingdeacons/divi-active-form
