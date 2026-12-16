@@ -1,7 +1,7 @@
 === Divi Active Form ===
 Requires at least: 6.5
 Tested up to: 6.8
-Requires PHP: 8.6
+Requires PHP: 8.5
 Stable tag: 1.7.1
 Build date: 2026/12/08 18:46:16
 License: GPLv2 or later
