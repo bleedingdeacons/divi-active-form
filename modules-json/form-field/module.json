@@ -599,6 +599,48 @@
               }
             }
           },
+          "linkedType": {
+            "groupType": "group-item",
+            "item": {
+              "groupSlug": "contentOptions",
+              "attrName": "fieldItem.advanced.linkedType",
+              "label": "Only If Linked From",
+              "description": "Dropdown with Options From set to Post Type: leave out inactive posts, listing only those a published post of this type links to through Link Field. Example: to list only groups with a published meeting in 12 Step Meeting List, choose tsml_meeting here and group_id as the Link Field. Leave blank to list every published post.",
+              "priority": 86,
+              "render": true,
+              "features": {
+                "hover": false,
+                "sticky": false,
+                "responsive": false,
+                "preset": "content"
+              },
+              "component": {
+                "type": "field",
+                "name": "divi-active-form/post-type"
+              }
+            }
+          },
+          "linkedField": {
+            "groupType": "group-item",
+            "item": {
+              "groupSlug": "contentOptions",
+              "attrName": "fieldItem.advanced.linkedField",
+              "label": "Link Field",
+              "description": "With Only If Linked From: the field on that post type holding the ID of the post it links to. Example: group_id. Nothing is left out until both are set.",
+              "priority": 87,
+              "render": true,
+              "features": {
+                "hover": false,
+                "sticky": false,
+                "responsive": false,
+                "preset": "content"
+              },
+              "component": {
+                "type": "field",
+                "name": "divi-active-form/link-field"
+              }
+            }
+          },
           "optionsFrom": {
             "groupType": "group-item",
             "item": {

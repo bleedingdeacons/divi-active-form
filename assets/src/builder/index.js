@@ -9,7 +9,7 @@ import { registerFieldComponent } from '@divi/field-library';
 import { formModule } from './form';
 import { formFieldModule } from './form-field';
 import { FIELD_NAME as RULES_FIELD, RuleEditor } from './rule-editor';
-import { ACF_FIELD_FIELD, AcfFieldField, POST_TYPE_FIELD, PostTypeField } from './combobox-field';
+import { ACF_FIELD_FIELD, AcfFieldField, LINK_FIELD_FIELD, LinkFieldField, POST_TYPE_FIELD, PostTypeField } from './combobox-field';
 
 // Styles come from assets/build/form.css, which Assets::registerBuilder() loads into the builder.
 
@@ -18,6 +18,7 @@ import { ACF_FIELD_FIELD, AcfFieldField, POST_TYPE_FIELD, PostTypeField } from '
 registerFieldComponent( { name: RULES_FIELD, component: RuleEditor } );
 registerFieldComponent( { name: POST_TYPE_FIELD, component: PostTypeField } );
 registerFieldComponent( { name: ACF_FIELD_FIELD, component: AcfFieldField } );
+registerFieldComponent( { name: LINK_FIELD_FIELD, component: LinkFieldField } );
 
 addAction( 'divi.moduleLibrary.registerModuleLibraryStore.after', 'diviActiveForm', () => {
 	for ( const definition of [ formModule, formFieldModule ] ) {

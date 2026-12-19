@@ -31,3 +31,10 @@ export function moveHighlight( current, delta, length ) {
 	}
 	return ( current + delta + length ) % length;
 }
+
+// A post's own fields and its taxonomies (PostTypeFields::CORE and TAXONOMY_PREFIX).
+const NOT_LINKS = [ 'post_title', 'post_name', 'post_date', 'post_excerpt', 'post_author' ];
+
+/** The fields that could hold the ID of another post: all but a post's own fields and taxonomies. */
+export const linkFields = ( options ) =>
+	options.filter( ( o ) => ! NOT_LINKS.includes( o.value ) && ! o.value.startsWith( 'taxonomy:' ) );

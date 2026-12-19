@@ -50,6 +50,10 @@ final class FieldDefinition
      * @param string $acfField    Dropdown from an ACF field: the field whose values become the options.
      * @param string $acfValue    Dropdown from an ACF field: one of ACF_VALUES. `id` makes each post one
      *                            option, its ID the value and the field the label.
+     * @param string $linkedType  Dropdown from a post type: read only posts that a published post of
+     *                            this type links to; blank reads every published post.
+     * @param string $linkedField Dropdown from a post type: the meta key on $linkedType holding the
+     *                            linked post's ID.
      * @param Conditions $visibleWhen When the field is shown; hidden fields are not sent or saved.
      * @param Conditions $enabledWhen When the field can be filled in; disabled fields are not sent or saved.
      */
@@ -72,6 +76,8 @@ final class FieldDefinition
         public readonly string $acfPostType = '',
         public readonly string $acfField = '',
         public readonly string $acfValue = 'field',
+        public readonly string $linkedType = '',
+        public readonly string $linkedField = '',
         public readonly Conditions $visibleWhen = new Conditions(),
         public readonly Conditions $enabledWhen = new Conditions(),
     ) {
@@ -108,6 +114,8 @@ final class FieldDefinition
             acfPostType: sanitize_key($setting('acfPostType')),
             acfField: $setting('acfField'),
             acfValue: self::acfValue($setting('acfValue')),
+            linkedType: sanitize_key($setting('linkedType')),
+            linkedField: $setting('linkedField'),
             visibleWhen: Conditions::parse(Attrs::string(Attrs::desktop($attrs, 'fieldItem.advanced.visibleRules')), $setting('visibleMatch')),
             enabledWhen: Conditions::parse(Attrs::string(Attrs::desktop($attrs, 'fieldItem.advanced.enabledRules')), $setting('enabledMatch')),
         );
@@ -207,6 +215,8 @@ final class FieldDefinition
             'acfPostType' => $this->acfPostType,
             'acfField'    => $this->acfField,
             'acfValue'    => $this->acfValue,
+            'linkedType'  => $this->linkedType,
+            'linkedField' => $this->linkedField,
             'visibleWhen' => $this->visibleWhen->toArray(),
             'enabledWhen' => $this->enabledWhen->toArray(),
         ];
@@ -238,6 +248,8 @@ final class FieldDefinition
             acfPostType: sanitize_key($string('acfPostType')),
             acfField: $string('acfField'),
             acfValue: self::acfValue($string('acfValue')),
+            linkedType: sanitize_key($string('linkedType')),
+            linkedField: $string('linkedField'),
             visibleWhen: Conditions::fromArray($data['visibleWhen'] ?? null),
             enabledWhen: Conditions::fromArray($data['enabledWhen'] ?? null),
         );

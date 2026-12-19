@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterOptions, findOption, moveHighlight } from '../../assets/src/builder/combobox';
+import { filterOptions, findOption, linkFields, moveHighlight } from '../../assets/src/builder/combobox';
 
 const types = [
 	{ value: 'post', label: 'Posts (post)' },
@@ -38,5 +38,13 @@ describe( 'moveHighlight', () => {
 		expect( moveHighlight( 2, 1, 3 ) ).toBe( 0 );
 		expect( moveHighlight( 0, -1, 3 ) ).toBe( 2 );
 		expect( moveHighlight( 0, 1, 0 ) ).toBe( -1 );
+	} );
+} );
+
+describe( 'linkFields', () => {
+	it( "leaves out a post's own fields and taxonomies, which cannot hold a post ID", () => {
+		const fields = [ 'post_title', 'post_author', 'taxonomy:tsml_region', 'group_id', 'post_code' ].map( ( value ) => ( { value, label: value } ) );
+
+		expect( linkFields( fields ).map( ( o ) => o.value ) ).toEqual( [ 'group_id', 'post_code' ] );
 	} );
 } );

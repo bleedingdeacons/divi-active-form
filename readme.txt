@@ -19,6 +19,8 @@ options are typed in, are the values of any field across a post type's posts (or
 from a JSON source: a URL or a site REST path, such as the
 bundled sample
 /wp-json/divi-active-form/v1/example-options or /wp-json/wp/v2/categories.
+A post type dropdown can leave out inactive posts, listing only those a published post
+of another type links to (e.g. groups with a published meeting).
 
 Each field has a placeholder, a hint shown above or below it (grey, or any colour),
 a label above, to the left, below or hidden, and a width of a quarter, half, three
