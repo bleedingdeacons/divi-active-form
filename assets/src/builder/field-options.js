@@ -58,6 +58,8 @@ export function fieldFromAttrs( attrs ) {
 		acfPostType: setting( 'acfPostType' ).toLowerCase(),
 		acfField: setting( 'acfField' ),
 		acfValue: setting( 'acfValue' ) === 'id' ? 'id' : 'field',
+		linkedType: setting( 'linkedType' ).toLowerCase(),
+		linkedField: setting( 'linkedField' ),
 		hintPosition: text( read( 'hint.advanced.position' ) ) === 'above' ? 'above' : 'below',
 		options: typeof read( 'fieldItem.advanced.options' ) === 'string' ? read( 'fieldItem.advanced.options' ) : '',
 		source: setting( 'source' ),
@@ -81,6 +83,20 @@ export function hasRemoteOptions( field ) {
 		return Boolean( field.source );
 	}
 	return field.type === 'acf' && Boolean( field.acfPostType && field.acfField );
+}
+
+/** Where a Dropdown from a post type reads its options, in words, for the builder preview. */
+export function postTypeSummary( field ) {
+	const parts = [ `${ field.acfField } on ${ field.acfPostType }` ];
+	if ( field.acfValue === 'id' ) {
+		parts.push( 'saving post IDs' );
+	}
+	if ( field.linkedType && field.linkedField ) {
+		parts.push( `only if linked from ${ field.linkedType } (${ field.linkedField })` );
+	} else if ( field.linkedType || field.linkedField ) {
+		parts.push( 'nothing left out until Only If Linked From and Link Field are both set' );
+	}
+	return parts.join( ', ' );
 }
 
 /** A rules textarea's non-blank lines, trimmed. */
@@ -123,6 +139,10 @@ export function optionsQuery( field ) {
 		const params = new URLSearchParams( { acfPostType: field.acfPostType, acfField: field.acfField } );
 		if ( field.acfValue === 'id' ) {
 			params.set( 'acfValue', 'id' );
+		}
+		if ( field.linkedType && field.linkedField ) {
+			params.set( 'linkedType', field.linkedType );
+			params.set( 'linkedField', field.linkedField );
 		}
 		return params.toString();
 	}

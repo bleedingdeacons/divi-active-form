@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { conditionSummary, emptyLabel, fieldFromAttrs, hasRemoteOptions, optionsQuery, parseStaticOptions, sanitizeName } from '../../assets/src/builder/field-options';
+import { conditionSummary, emptyLabel, fieldFromAttrs, hasRemoteOptions, optionsQuery, postTypeSummary, parseStaticOptions, sanitizeName } from '../../assets/src/builder/field-options';
 
 const attrs = ( label, advanced ) => ( {
 	fieldItem: {
@@ -126,5 +126,24 @@ describe( 'Dropdown Options From', () => {
 		expect( fieldFromAttrs( attrs( 'Colour', { type: 'json', source: '/x' } ) ).type ).toBe( 'json' );
 		expect( fieldFromAttrs( attrs( 'Region', { type: 'select', optionsFrom: 'acf', acfPostType: 'project', acfField: 'r' } ) ).type ).toBe( 'acf' );
 		expect( fieldFromAttrs( attrs( 'Region', { type: 'acf' } ) ).type ).toBe( 'acf' );
+	} );
+} );
+
+describe( 'Only If Linked From', () => {
+	const groups = { type: 'select', optionsFrom: 'acf', acfPostType: 'tsml_group', acfField: 'post_title', acfValue: 'id' };
+
+	it( 'is sent to the options endpoint and named in the preview once both settings are set', () => {
+		const field = fieldFromAttrs( attrs( 'Group', { ...groups, linkedType: 'TSML_Meeting', linkedField: ' group_id ' } ) );
+
+		expect( Object.fromEntries( new URLSearchParams( optionsQuery( field ) ) ) ).toMatchObject( { linkedType: 'tsml_meeting', linkedField: 'group_id' } );
+		expect( postTypeSummary( field ) ).toBe( 'post_title on tsml_group, saving post IDs, only if linked from tsml_meeting (group_id)' );
+	} );
+
+	it( 'leaves nothing out, and says so, while only one is set', () => {
+		const field = fieldFromAttrs( attrs( 'Group', { ...groups, linkedType: 'tsml_meeting' } ) );
+
+		expect( new URLSearchParams( optionsQuery( field ) ).has( 'linkedType' ) ).toBe( false );
+		expect( postTypeSummary( field ) ).toContain( 'nothing left out until' );
+		expect( postTypeSummary( fieldFromAttrs( attrs( 'Group', groups ) ) ) ).toBe( 'post_title on tsml_group, saving post IDs' );
 	} );
 } );

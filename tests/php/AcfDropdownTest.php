@@ -181,3 +181,68 @@ describe('Option Value', function (): void {
             ->and(FieldDefinition::fromArray([ 'name' => 'r' ])->valuesArePostIds())->toBeFalse();
     });
 });
+
+describe('Only If Linked From', function (): void {
+    beforeEach(function (): void {
+        // Groups 1-5 are all published. Meetings 50-53 are the published ones; 1 and 3
+        // are linked by ID, 4 by an ACF Relationship's list, and nothing links to 2 or 5.
+        $meta = [ 50 => [ '1' ], 51 => [ '3' ], 52 => [ [ '4', '3' ] ], 53 => [ '', 'none' ] ];
+        $GLOBALS['dafQueries'] = [];
+        Functions\when('post_type_exists')->alias(static fn (string $type): bool => in_array($type, [ 'tsml_group', 'tsml_meeting' ], true));
+        Functions\when('get_posts')->alias(static function (array $args) use ($meta): array {
+            $GLOBALS['dafQueries'][] = $args;
+
+            return 'tsml_meeting' === $args['post_type'] ? array_keys($meta) : [ 1, 2, 3, 4, 5 ];
+        });
+        Functions\when('get_field')->alias(static fn (string $name, int $id): string => 'Group ' . $id);
+        Functions\when('update_meta_cache')->justReturn([]);
+        Functions\when('get_post_meta')->alias(static fn (int $id, string $key, bool $single): array => 'group_id' === $key ? $meta[ $id ] : []);
+    });
+
+    it('lists only the posts a published post of that type links to', function (): void {
+        expect(array_column(AcfFieldOptions::options('tsml_group', 'name', true, 'tsml_meeting', 'group_id'), 'value'))->toBe([ '1', '3', '4' ])
+            ->and(array_column(AcfFieldOptions::options('tsml_group', 'name', false, 'tsml_meeting', 'group_id'), 'value'))->toBe([ 'Group 1', 'Group 3', 'Group 4' ]);
+    });
+
+    it('reads every published linking post, so none is cut off and hides the post it links to', function (): void {
+        AcfFieldOptions::options('tsml_group', 'name', true, 'tsml_meeting', 'group_id');
+
+        expect(array_column($GLOBALS['dafQueries'], null, 'post_type')['tsml_meeting'])
+            ->toMatchArray([ 'post_status' => 'publish', 'posts_per_page' => -1 ]);
+    });
+
+    it('leaves nothing out until both settings are set', function (): void {
+        expect(AcfFieldOptions::options('tsml_group', 'name', true))->toHaveCount(5)
+            ->and(AcfFieldOptions::options('tsml_group', 'name', true, 'tsml_meeting', ''))->toHaveCount(5)
+            ->and(AcfFieldOptions::options('tsml_group', 'name', true, '', 'group_id'))->toHaveCount(5);
+    });
+
+    it('lists nothing when the linking post type does not exist', function (): void {
+        expect(AcfFieldOptions::options('tsml_group', 'name', true, 'nope', 'group_id'))->toBe([]);
+    });
+
+    it('is read from the Form Field, survives the signed schema, and keeps its own cached list', function (): void {
+        $setting = static fn (string $value): array => [ 'desktop' => [ 'value' => $value ] ];
+        $field   = FieldDefinition::fromAttrs([ 'fieldItem' => [
+            'innerContent' => $setting('Group'),
+            'advanced'     => array_map($setting, [
+                'type'        => 'select',
+                'optionsFrom' => 'acf',
+                'acfPostType' => 'tsml_group',
+                'acfField'    => 'name',
+                'acfValue'    => 'id',
+                'linkedType'  => ' tsml_meeting ',
+                'linkedField' => ' group_id ',
+            ]),
+        ] ]);
+        $signed  = FieldDefinition::fromArray($field->toArray());
+        $all     = new FieldDefinition('all', 'All', FieldType::Acf, acfPostType: 'tsml_group', acfField: 'name', acfValue: 'id');
+        $source  = new FieldOptions();
+
+        expect($signed)->toEqual($field)
+            ->and($field->linkedType)->toBe('tsml_meeting')
+            ->and($field->linkedField)->toBe('group_id')
+            ->and($source->options($all))->toHaveCount(5)
+            ->and($source->options($signed))->toHaveCount(3);
+    });
+});

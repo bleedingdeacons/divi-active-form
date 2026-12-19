@@ -141,6 +141,16 @@ separate ACF Dropdown type keep working unchanged.) Set three more things under
     commas) and saves the post's ID, ordered by what it shows. Use it to link a
     submission to a post, for example Field set to Title.
 
+- **Only If Linked From** and **Link Field** (optional): leave out inactive posts. Only
+  posts that a published post of the **Only If Linked From** type links to are listed;
+  **Link Field** is the field on that type holding the linked post's ID (an ACF
+  Relationship's list of IDs works too). Nothing is left out until both are set.
+
+  A post can stay published when it is no longer in use. 12 Step Meeting List, for
+  example, publishes every group and keeps the status on its meetings. To list only groups
+  with at least one published meeting, set Post Type to `tsml_group`, Only If Linked From
+  to `tsml_meeting` and Link Field to `group_id`.
+
 Posts where the field is empty are skipped. A Date is YYYY-MM-DD and
 an Author is their display name. With ACF active, ACF fields are read with
 `get_field()`, so formatted values come out readable: a Select's label, a Post Object's
@@ -148,7 +158,8 @@ title, a Taxonomy field's term names, a multi-value field's values joined with c
 
 The list is built on the server when the page renders, and again when the form is
 sent, so a submitted value must be one the field holds on some published post (or,
-by Post ID, the ID of a published post whose field is not empty). The
+by Post ID, the ID of a published post whose field is not empty). A post left out by
+Only If Linked From is refused in the same way. The
 builder previews it through the editors-only `/v1/options` route.
 
 ## Dropdowns from a JSON source

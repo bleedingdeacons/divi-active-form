@@ -6,7 +6,7 @@
 import React from 'react';
 import { ModuleContainer, StyleContainer, elementClassnames } from '@divi/module';
 import metadata from '../../../modules-json/form-field/module.json';
-import { conditionSummary, emptyLabel, fieldFromAttrs, parseStaticOptions } from './field-options';
+import { conditionSummary, emptyLabel, fieldFromAttrs, parseStaticOptions, postTypeSummary } from './field-options';
 import { useJsonOptions } from './json-options';
 
 const ModuleStyles = ( { attrs, elements, settings, orderClass, mode, state, noStyleTag } ) => (
@@ -91,10 +91,7 @@ const JsonStatus = ( { field, json } ) => {
 		return <Note>{ `Could not load options: ${ json.message }` }</Note>;
 	}
 	if ( json.status === 'ready' ) {
-		const from =
-			field.type === 'acf'
-				? `${ field.acfField } on ${ field.acfPostType }${ field.acfValue === 'id' ? ', saving post IDs' : '' }`
-				: field.source;
+		const from = field.type === 'acf' ? postTypeSummary( field ) : field.source;
 		return <Note>{ `${ json.options.length } option${ json.options.length === 1 ? '' : 's' } from ${ from }` }</Note>;
 	}
 	return null;

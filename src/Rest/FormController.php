@@ -98,6 +98,8 @@ final class FormController
                     'acfPostType' => [ 'type' => 'string' ],
                     'acfField'  => [ 'type' => 'string' ],
                     'acfValue'  => [ 'type' => 'string' ],
+                    'linkedType' => [ 'type' => 'string' ],
+                    'linkedField' => [ 'type' => 'string' ],
                     'itemsPath' => [ 'type' => 'string' ],
                     'valueKey'  => [ 'type' => 'string' ],
                     'labelKey'  => [ 'type' => 'string' ],
@@ -147,6 +149,8 @@ final class FormController
                 acfPostType: $string('acfPostType'),
                 acfField: $string('acfField'),
                 acfValue: FieldDefinition::acfValue($string('acfValue')),
+                linkedType: sanitize_key($string('linkedType')),
+                linkedField: $string('linkedField'),
             );
 
             return new WP_REST_Response(

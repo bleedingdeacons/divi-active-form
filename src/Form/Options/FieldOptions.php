@@ -68,9 +68,15 @@ final class FieldOptions implements OptionProvider
      */
     private function acf(FieldDefinition $field): array
     {
-        $key = $field->acfPostType . '|' . $field->acfField . '|' . $field->acfValue;
+        $key = implode('|', [ $field->acfPostType, $field->acfField, $field->acfValue, $field->linkedType, $field->linkedField ]);
         if (! array_key_exists($key, $this->acfOptions)) {
-            $this->acfOptions[ $key ] = AcfFieldOptions::options($field->acfPostType, $field->acfField, $field->valuesArePostIds());
+            $this->acfOptions[ $key ] = AcfFieldOptions::options(
+                $field->acfPostType,
+                $field->acfField,
+                $field->valuesArePostIds(),
+                $field->linkedType,
+                $field->linkedField
+            );
         }
 
         return $this->acfOptions[ $key ];

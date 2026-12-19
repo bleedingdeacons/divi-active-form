@@ -14,11 +14,13 @@
  *                               taxonomies, ACF fields and the post meta keys its
  *                               posts use), or every ACF field when none is chosen
  *                               (AcfFields::options())
+ *   divi-active-form/link-field the same for the post type chosen in Only If Linked
+ *                               From, less the fields that cannot hold a post's ID
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelect } from '@divi/data';
 import { useCurrentModuleId } from '@divi/module-utils';
-import { filterOptions, findOption, moveHighlight } from './combobox';
+import { filterOptions, findOption, linkFields, moveHighlight } from './combobox';
 
 const builderList = ( key ) => ( window.DiviActiveFormBuilderData && window.DiviActiveFormBuilderData[ key ] ) || [];
 
@@ -155,6 +157,7 @@ const makeComboboxField = ( { useOptions, placeholder, listLabel, unknown } ) =>
 
 export const POST_TYPE_FIELD = 'divi-active-form/post-type';
 export const ACF_FIELD_FIELD = 'divi-active-form/acf-field';
+export const LINK_FIELD_FIELD = 'divi-active-form/link-field';
 
 /** The site's post types, from the builder data. */
 const usePostTypes = () => ( { options: useMemo( () => builderList( 'postTypes' ), [] ) } );
@@ -162,22 +165,22 @@ const usePostTypes = () => ( { options: useMemo( () => builderList( 'postTypes' 
 const fieldsCache = new Map();
 
 /**
- * Every field on the post type chosen in this same Form Field's Post Type (its own
+ * Every field on the post type chosen in this same Form Field's `setting` (its own
  * fields, taxonomies, ACF fields and the post meta keys its posts use), from
  * /v1/fields. With no post type chosen, every ACF field on the site, from the builder
  * data.
  */
-const usePostTypeFields = () => {
+const usePostTypeFields = ( setting ) => {
 	const id = useCurrentModuleId();
 	const postType = useSelect(
 		( select ) => {
 			const store = select( 'divi/edit-post' );
 			const raw = id && store ? store.getModuleAttrs( id ) : null;
 			const attrs = raw && typeof raw.toJS === 'function' ? raw.toJS() : raw;
-			const value = attrs?.fieldItem?.advanced?.acfPostType?.desktop?.value;
+			const value = attrs?.fieldItem?.advanced?.[ setting ]?.desktop?.value;
 			return typeof value === 'string' ? value.trim().toLowerCase() : '';
 		},
-		[ id ]
+		[ id, setting ]
 	);
 	const fallback = useMemo( () => builderList( 'acfFields' ), [] );
 	const [ state, setState ] = useState( () => ( fieldsCache.has( postType ) ? { options: fieldsCache.get( postType ), loading: false } : null ) );
@@ -231,11 +234,27 @@ export const PostTypeField = makeComboboxField( {
 } );
 
 export const AcfFieldField = makeComboboxField( {
-	useOptions: usePostTypeFields,
+	useOptions: () => usePostTypeFields( 'acfPostType' ),
 	placeholder: 'e.g. region',
 	listLabel: 'Show every field on this post type',
 	unknown: ( text, postType ) =>
 		postType
 			? `No ${ postType } post uses “${ text }” yet, so the dropdown will be empty until one does.`
 			: `“${ text }” is not an ACF field on this site; it will be read as plain post meta.`,
+} );
+
+/** The fields on the Only If Linked From post type that could hold a post's ID. */
+const useLinkFields = () => {
+	const state = usePostTypeFields( 'linkedType' );
+	return { ...state, options: useMemo( () => linkFields( state.options ), [ state.options ] ) };
+};
+
+export const LinkFieldField = makeComboboxField( {
+	useOptions: useLinkFields,
+	placeholder: 'e.g. group_id',
+	listLabel: 'Show every field on the linked post type',
+	unknown: ( text, postType ) =>
+		postType
+			? `No ${ postType } post uses “${ text }” yet, so the dropdown will be empty until one does.`
+			: 'Choose a post type in Only If Linked From as well; nothing is left out until both are set.',
 } );

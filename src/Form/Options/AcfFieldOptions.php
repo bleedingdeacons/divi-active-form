@@ -16,9 +16,14 @@
  *   (a Select's chosen label, a Post Object's title, a Taxonomy field's term names) come
  *   out readable; without ACF, or for a key that is not an ACF field, plain post meta.
  *
+ * With $linkedType and $linkedField, only posts that a published post of $linkedType
+ * links to are read: those whose ID is in its $linkedField meta. That is how to leave out
+ * posts that stay published themselves but are no longer in use, such as a 12 Step
+ * Meeting List group whose meetings are all drafts (`tsml_meeting`, `group_id`).
+ *
  * Built on the server when the page renders and again on submit, so a submitted value
  * must be one the field currently holds on some post (or, by post ID, the ID of a
- * published post whose field is not empty).
+ * published post whose field is not empty), and on a post the link filter lets through.
  *
  * @package DiviActiveForm
  */
@@ -41,7 +46,7 @@ final class AcfFieldOptions
     /**
      * @return list<array{value: string, label: string}>
      */
-    public static function options(string $postType, string $fieldName, bool $byPostId = false): array
+    public static function options(string $postType, string $fieldName, bool $byPostId = false, string $linkedType = '', string $linkedField = ''): array
     {
         $postType  = sanitize_key($postType);
         $fieldName = trim($fieldName);
@@ -60,11 +65,12 @@ final class AcfFieldOptions
             ]
         );
 
+        $linked = self::linkedPosts($linkedType, $linkedField);
         $values = [];
         $byPost = [];
         foreach ($posts as $post) {
             $postId = $post instanceof \WP_Post ? $post->ID : ( is_numeric($post) ? (int) $post : 0 );
-            if ($postId <= 0) {
+            if ($postId <= 0 || ( null !== $linked && ! isset($linked[ $postId ]) )) {
                 continue;
             }
             if ($byPostId) {
@@ -97,6 +103,57 @@ final class AcfFieldOptions
         }
 
         return $options;
+    }
+
+    /**
+     * The IDs of the posts that published posts of $linkedType link to, as keys; or null
+     * when there is no link filter, which takes both settings. An unknown post type links
+     * to nothing: better an empty dropdown than one listing what it was set to leave out.
+     *
+     * @return array<int, true>|null
+     */
+    private static function linkedPosts(string $linkedType, string $linkedField): ?array
+    {
+        $linkedType  = sanitize_key($linkedType);
+        $linkedField = trim($linkedField);
+        if ('' === $linkedType || '' === $linkedField) {
+            return null;
+        }
+        if (! post_type_exists($linkedType)) {
+            return [];
+        }
+
+        // Every one of them: a post left unread here would hide the post it links to.
+        $linking = get_posts(
+            [
+                'post_type'        => $linkedType,
+                'post_status'      => 'publish',
+                'posts_per_page'   => -1,
+                'fields'           => 'ids',
+                'no_found_rows'    => true,
+                'suppress_filters' => false,
+            ]
+        );
+        $ids = [];
+        foreach ($linking as $post) {
+            $ids[] = $post instanceof \WP_Post ? $post->ID : (int) $post;
+        }
+        // An ID-only query does not load meta; without this each post costs a query.
+        update_meta_cache('post', $ids);
+
+        $linked = [];
+        foreach ($ids as $id) {
+            // Raw meta: an ID, or for an ACF Relationship a list of them.
+            foreach ((array) get_post_meta($id, $linkedField, false) as $value) {
+                foreach ((array) $value as $target) {
+                    if (is_numeric($target)) {
+                        $linked[ (int) $target ] = true;
+                    }
+                }
+            }
+        }
+
+        return $linked;
     }
 
     /**
