@@ -82,7 +82,7 @@ final class FormModule implements DependencyInterface
                 'fields'        => is_string($content) ? $content : '',
                 'title'         => Attrs::string(Attrs::desktop($attrs, 'form.advanced.title')),
                 'submitLabel'   => Attrs::string(Attrs::desktop($attrs, 'form.advanced.submitLabel')),
-                'restUrl'       => rest_url(FormController::NAMESPACE . '/submit'),
+                'restUrl'       => rest_url(FormController::REST_NAMESPACE . '/submit'),
                 'actionUrl'     => admin_url('admin-post.php'),
                 'returnUrl'     => self::currentUrl(),
                 'notice'        => $notice['message'],
