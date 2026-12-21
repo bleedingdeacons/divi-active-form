@@ -77,8 +77,8 @@ final class Assets
                     'enqueue_top_window' => false,
                     'enqueue_app_window' => true,
                     'data_app_window'    => [
-                        'optionsUrl' => esc_url_raw(rest_url(FormController::NAMESPACE . '/options')),
-                        'fieldsUrl'  => esc_url_raw(rest_url(FormController::NAMESPACE . '/fields')),
+                        'optionsUrl' => esc_url_raw(rest_url(FormController::REST_NAMESPACE . '/options')),
+                        'fieldsUrl'  => esc_url_raw(rest_url(FormController::REST_NAMESPACE . '/fields')),
                         'nonce'      => wp_create_nonce('wp_rest'),
                         'postTypes'  => Form\PostTypes::options(),
                         'acfFields'  => Form\AcfFields::options(),

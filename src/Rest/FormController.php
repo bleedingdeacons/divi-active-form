@@ -40,12 +40,12 @@ if (! defined('ABSPATH')) {
 
 final class FormController
 {
-    public const NAMESPACE = 'divi-active-form/v1';
+    public const REST_NAMESPACE = 'divi-active-form/v1';
 
     public function register(): void
     {
         register_rest_route(
-            self::NAMESPACE,
+            self::REST_NAMESPACE,
             '/submit',
             [
                 'methods'             => 'POST',
@@ -55,7 +55,7 @@ final class FormController
         );
 
         register_rest_route(
-            self::NAMESPACE,
+            self::REST_NAMESPACE,
             '/example-options',
             [
                 'methods'             => 'GET',
@@ -71,7 +71,7 @@ final class FormController
         );
 
         register_rest_route(
-            self::NAMESPACE,
+            self::REST_NAMESPACE,
             '/fields',
             [
                 'methods'             => 'GET',
@@ -87,7 +87,7 @@ final class FormController
         );
 
         register_rest_route(
-            self::NAMESPACE,
+            self::REST_NAMESPACE,
             '/options',
             [
                 'methods'             => 'GET',
