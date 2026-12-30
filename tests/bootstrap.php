@@ -13,17 +13,17 @@ declare(strict_types=1);
 // below that defines WordPress functions or classes of its own must stay after
 // the Bootstrap::load() call, not before it.
 //
-// Only the `wordpress` group is loaded, so update_field() does not exist and
+// The `acf` group is not loaded, so update_field() does not exist and
 // PostWriter takes its plain post-meta path. The ACF path is the same call with
-// ACF's function, exercised on the dev site. The REST controller is exercised
-// there too.
+// ACF's function, exercised on the dev site. So are the REST callbacks; `rest`
+// is loaded for the tests of who may call them.
 
 use BleedingDeacons\WpMocks\Bootstrap;
 use BleedingDeacons\WpMocks\WpState;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-Bootstrap::load(['wordpress']);
+Bootstrap::load(['wordpress', 'rest']);
 
 // Makes plugins_url()/plugin_dir_url() answer with Divi Active Form's own path.
 WpState::$pluginSlug = 'divi-active-form';

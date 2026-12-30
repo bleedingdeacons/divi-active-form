@@ -18,6 +18,7 @@ namespace DiviActiveForm\Divi;
 
 use DiviActiveForm\Form\FieldDefinition;
 use DiviActiveForm\Form\Options\FieldOptions;
+use DiviActiveForm\Form\Options\SourceAccess;
 use DiviActiveForm\Render\FieldRenderer;
 use DiviActiveForm\Support\Attrs;
 use ET\Builder\FrontEnd\BlockParser\BlockParserStore;
@@ -77,7 +78,7 @@ final class FormFieldModule implements DependencyInterface
 
         $html = FieldRenderer::render(
             $field,
-            $field->type->hasChoices() ? self::options()->options($field) : [],
+            $field->type->hasChoices() && ! SourceAccess::withheld($field) ? self::options()->options($field) : [],
             'daf-' . Attrs::string($orderIndex) . '-' . $field->name
         );
 

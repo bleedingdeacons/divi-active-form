@@ -131,7 +131,7 @@ separate ACF Dropdown type keep working unchanged.) Set three more things under
     plugins' private bookkeeping, not fields, and are left out.
 
   Any field name can still be typed. With no post type chosen it lists every ACF field.
-  The list comes from the editors-only `GET /v1/fields?postType=…` (filter
+  The list comes from `GET /v1/fields?postType=…` (filter
   `divi_active_form/post_type_fields`).
 
 - **Option Value**: what each option saves.
@@ -160,7 +160,15 @@ The list is built on the server when the page renders, and again when the form i
 sent, so a submitted value must be one the field holds on some published post (or,
 by Post ID, the ID of a published post whose field is not empty). A post left out by
 Only If Linked From is refused in the same way. The
-builder previews it through the editors-only `/v1/options` route.
+builder previews it through the `/v1/options` route.
+
+**Who can list a post type's values.** Any field can be named, including ones the site
+never shows, such as a group contact's email address. So both routes above need the
+right to edit other people's posts of that type (by default, an Editor). Without it, a
+form in a draft or a preview leaves the dropdown empty and drops the field. A published
+page shows its dropdowns to everyone, so choose the field with that in mind; anyone who
+can publish can publish such a form. The filter `divi_active_form/can_read_source`
+(`bool $allowed`, `string $postType`) tightens or loosens the rule.
 
 ## Dropdowns from a JSON source
 
