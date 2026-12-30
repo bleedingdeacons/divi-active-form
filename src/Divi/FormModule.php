@@ -20,6 +20,7 @@ namespace DiviActiveForm\Divi;
 use DiviActiveForm\Assets;
 use DiviActiveForm\Form\FieldDefinition;
 use DiviActiveForm\Form\FormSchema;
+use DiviActiveForm\Form\Options\SourceAccess;
 use DiviActiveForm\Form\SchemaSigner;
 use DiviActiveForm\Render\FormRenderer;
 use DiviActiveForm\Rest\FormController;
@@ -73,7 +74,13 @@ final class FormModule implements DependencyInterface
         $storeInstance = $block->parsed_block['storeInstance'] ?? null;
         $storeInstance = is_int($storeInstance) ? $storeInstance : null;
 
-        $schema = FormSchema::fromAttrs($attrs, self::fieldDefinitions($block, $storeInstance));
+        // A field left out of the page stays out of the signed schema too: a submission
+        // would otherwise read its values, into the new post's title for one.
+        $fields = array_values(array_filter(
+            self::fieldDefinitions($block, $storeInstance),
+            static fn (FieldDefinition $field): bool => ! SourceAccess::withheld($field)
+        ));
+        $schema = FormSchema::fromAttrs($attrs, $fields);
         $notice = self::notice();
 
         $html = FormRenderer::render(

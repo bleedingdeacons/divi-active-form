@@ -8,10 +8,12 @@
  *                   a sample JSON source for dropdowns (public; ?shape=nested for the
  *                   nested form). See ExampleOptions.
  *   GET  /fields    the fields a Dropdown from an ACF field can read on a post type:
- *                   its ACF fields and the post meta keys its posts use (editors only;
- *                   the builder's ACF Field picker)
- *   GET  /options   a JSON source's options as the form would show them (editors only;
- *                   the Visual Builder's preview)
+ *                   its ACF fields and the post meta keys its posts use (only for
+ *                   those who may list its values, see SourceAccess; the builder's
+ *                   ACF Field picker)
+ *   GET  /options   a JSON source's or a post type's options as the form would show
+ *                   them (the Visual Builder's preview; a post type's only for those
+ *                   who may list its values)
  *
  * Plus the admin-post.php handler the form falls back to without JavaScript.
  *
@@ -27,6 +29,7 @@ use DiviActiveForm\Form\FieldType;
 use DiviActiveForm\Form\Options\ExampleOptions;
 use DiviActiveForm\Form\PostTypeFields;
 use DiviActiveForm\Form\Options\FieldOptions;
+use DiviActiveForm\Form\Options\SourceAccess;
 use DiviActiveForm\Form\Submission\SubmissionHandler;
 use DiviActiveForm\Form\Submission\SubmissionResult;
 use DiviActiveForm\Render\FormRenderer;
@@ -76,7 +79,7 @@ final class FormController
             [
                 'methods'             => 'GET',
                 'callback'            => [ $this, 'fields' ],
-                'permission_callback' => static fn (): bool => current_user_can('edit_posts'),
+                'permission_callback' => [ self::class, 'canReadFields' ],
                 'args'                => [
                     'postType' => [
                         'type'     => 'string',
@@ -92,7 +95,7 @@ final class FormController
             [
                 'methods'             => 'GET',
                 'callback'            => [ $this, 'options' ],
-                'permission_callback' => static fn (): bool => current_user_can('edit_posts'),
+                'permission_callback' => [ self::class, 'canReadOptions' ],
                 'args'                => [
                     'source'    => [ 'type' => 'string' ],
                     'acfPostType' => [ 'type' => 'string' ],
@@ -106,6 +109,22 @@ final class FormController
                 ],
             ]
         );
+    }
+
+    public static function canReadFields(WP_REST_Request $request): bool
+    {
+        return current_user_can('edit_posts') && SourceAccess::allowed(Attrs::string($request->get_param('postType')));
+    }
+
+    /**
+     * A post type's values need more than writing posts; a JSON source is read as the
+     * current user anyway.
+     */
+    public static function canReadOptions(WP_REST_Request $request): bool
+    {
+        $postType = trim(Attrs::string($request->get_param('acfPostType')));
+
+        return current_user_can('edit_posts') && ( '' === $postType || SourceAccess::allowed($postType) );
     }
 
     public function submit(WP_REST_Request $request): WP_REST_Response

@@ -40,6 +40,9 @@ export const useJsonOptions = ( field ) => {
 				signal: controller.signal,
 			} )
 				.then( ( response ) => {
+					if ( response.status === 403 && field.type === 'acf' ) {
+						throw new Error( `Only people who can edit others’ ${ field.acfPostType } posts can list their values.` );
+					}
 					if ( ! response.ok ) {
 						throw new Error( `HTTP ${ response.status }` );
 					}

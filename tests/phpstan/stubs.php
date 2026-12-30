@@ -194,6 +194,12 @@ namespace {
         return false;
     }
 
+    /** Divi: whether this is its preview of content posted to it. */
+    function is_et_pb_preview(): bool
+    {
+        return false;
+    }
+
     /** Divi: whether Divi 5 is active. */
     function et_builder_d5_enabled(): bool
     {
