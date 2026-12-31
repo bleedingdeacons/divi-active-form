@@ -25,6 +25,9 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 Bootstrap::load(['wordpress', 'rest']);
 
+// The rate limit's counter.
+require_once __DIR__ . '/Support/object-cache.php';
+
 // Makes plugins_url()/plugin_dir_url() answer with Divi Active Form's own path.
 WpState::$pluginSlug = 'divi-active-form';
 

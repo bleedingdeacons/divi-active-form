@@ -193,4 +193,29 @@ describe('SubmissionHandler', function (): void {
         expect($statuses)->toBe([ 201, 201, 429 ])
             ->and(dafHandler()->handle($input, '198.51.100.8')->status)->toBe(201);
     });
+
+    it('has the database count where there is no object cache, and goes by its answer', function (int|false $rows, int $count, int $status): void {
+        Filters\expectApplied('divi_active_form/rate_limit')->andReturn(2);
+        $before = $GLOBALS['wpdb'] ?? null;
+        $db = new \BleedingDeacons\WpMocks\Doubles\FakeWpdb();
+        $db->queryResult = $rows;
+        $db->insert_id = $count;
+        $GLOBALS['wpdb'] = $db;
+        $GLOBALS['no_object_cache'] = true;
+
+        try {
+            $result = dafHandler()->handle(dafInput(dafSchema(), [ 'category' => '12', 'email' => 'a@b.co' ]), '198.51.100.7');
+
+            expect($result->status)->toBe($status)
+                ->and($db->queries[0])->toContain("'_transient_daf_rate_", 'LAST_INSERT_ID(option_value + 1)');
+        } finally {
+            unset($GLOBALS['no_object_cache']);
+            $GLOBALS['wpdb'] = $before;
+        }
+    })->with([
+        'the first of all' => [ 1, 977, 201 ],
+        'the last allowed' => [ 2, 2, 201 ],
+        'one too many'     => [ 2, 3, 429 ],
+        'not stored'       => [ false, 3, 201 ],
+    ]);
 });
