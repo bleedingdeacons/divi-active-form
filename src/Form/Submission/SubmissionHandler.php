@@ -101,14 +101,48 @@ final class SubmissionHandler
             return false;
         }
 
-        $key   = 'daf_rate_' . md5($clientKey);
-        $stored = get_transient($key);
-        $count  = is_numeric($stored) ? (int) $stored : 0;
-        if ($count >= $limit) {
+        // The bucket's name carries the window, so a count never runs on into the next one.
+        $bucket = 'daf_rate_' . md5($clientKey . '|' . intdiv(time(), self::RATE_WINDOW));
+        $stored = get_transient($bucket);
+        if (is_numeric($stored) && (int) $stored >= $limit) {
             return true;
         }
-        set_transient($key, $count + 1, self::RATE_WINDOW);
 
-        return false;
+        return $this->hit($bucket, self::RATE_WINDOW * 2) > $limit;
+    }
+
+    /**
+     * Add one to a counter and return the new count, in a single step.
+     *
+     * Reading a transient and writing it back loses counts: requests that
+     * arrive together all read the same number. Here the object cache, or
+     * without one the database, does the adding. It is still an ordinary
+     * transient: get_transient() reads it, and WordPress clears it away.
+     *
+     * Returns 0, which refuses nobody, when the count could not be stored.
+     */
+    private function hit(string $bucket, int $ttl): int
+    {
+        if (wp_using_ext_object_cache()) {
+            wp_cache_add($bucket, 0, 'transient', $ttl);
+            return (int) wp_cache_incr($bucket, 1, 'transient');
+        }
+
+        global $wpdb;
+
+        $option = '_transient_' . $bucket;
+        $rows = $wpdb->query($wpdb->prepare(
+            "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no')
+            ON DUPLICATE KEY UPDATE option_value = LAST_INSERT_ID(option_value + 1)",
+            $option
+        ));
+
+        // One row: this call created the counter. Two: it added to it.
+        if ($rows === 1) {
+            add_option('_transient_timeout_' . $bucket, (string) (time() + $ttl), '', false);
+            return 1;
+        }
+
+        return $rows === false ? 0 : (int) $wpdb->insert_id;
     }
 }
